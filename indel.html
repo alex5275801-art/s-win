@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jackpot Zone - Professional Edition</title>
+    <style>
+        :root { --gold: #bf953f; --light-gold: #fcf6ba; --green: #25d366; --dark: #050505; --red: #ff0000; --blue: #007bff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--dark); color: #fff; text-align: center; margin: 0; padding-bottom: 100px; }
+        .container { max-width: 500px; margin: auto; padding: 10px; }
+
+        /* 1. LIVE RESULT - FIXED WAIT SIZE */
+        .live-banner {
+            background: #000; padding: 25px 15px; border-radius: 25px;
+            border: 4px solid; border-image: linear-gradient(to right, #bf953f, #fcf6ba, #bf953f) 1;
+            box-shadow: 0 0 20px rgba(191, 149, 63, 0.6); margin: 20px 10px;
+        }
+        .live-code { font-size: 70px; font-weight: 900; background: linear-gradient(to bottom, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 5px 0; min-height: 80px; display: flex; align-items: center; justify-content: center; }
+        .wait-text { font-size: 50px !important; letter-spacing: 5px; } 
+
+        /* PLATES */
+        .ads-plate { background: #1a1a1a; padding: 15px; border-radius: 15px; border: 1px dashed var(--gold); margin: 15px 10px; color: var(--light-gold); font-weight: bold; }
+        .rule-plate { background: var(--red); color: white; padding: 15px; border-radius: 12px; margin: 15px 10px; font-weight: bold; cursor: pointer; border: 2px solid #fff; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
+
+        /* WINNERS */
+        .winners-section { background: #111; padding: 20px; border-radius: 20px; margin: 20px 10px; border: 1px solid #222; }
+        .win-grid { display: flex; justify-content: space-between; align-items: center; }
+        .win-box { background: #000; padding: 10px; border-radius: 12px; border: 1px solid #333; width: 30%; box-sizing: border-box; }
+        .rank-1 { border-color: var(--green); transform: scale(1.1); }
+
+        /* AGENT PLATE */
+        .agent-plate { background: linear-gradient(45deg, #004d1a, #000); padding: 20px; border-radius: 20px; margin: 15px 10px; display: block; text-decoration: none; border: 2px solid var(--green); }
+
+        /* NAV */
+        .bottom-nav { position: fixed; bottom: 15px; width: 100%; max-width: 500px; display: flex; justify-content: space-around; z-index: 1000; }
+        .nav-btn { padding: 12px 25px; border-radius: 50px; text-decoration: none; color: white; font-weight: bold; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.5); font-size: 14px; }
+
+        /* ADMIN */
+        #pageModal, #adminPanel { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 5000; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .admin-card { background: #222; padding: 15px; border-radius: 15px; margin-bottom: 15px; text-align: left; border: 1px solid var(--gold); }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; background: #000; border: 1px solid #444; color: #fff; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn-save { background: var(--green); color: #000; width: 100%; padding: 15px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 5px; }
+        .btn-del { background: var(--red); color: #fff; width: 100%; padding: 12px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div style="position:fixed; top:0; right:0; width:60px; height:60px; z-index:9999;" onclick="openAdmin()"></div>
+
+<div class="container">
+    <div class="live-banner">
+        <div style="color:var(--gold); font-weight:bold; letter-spacing:2px; font-size:14px;">LIVE RESULT</div>
+        <div id="curDate" style="font-size:12px; color:#888; margin-bottom: 5px;">-- --</div>
+        <div id="resShow" class="live-code">WAIT</div>
+        <div id="timerShow" style="font-size:22px; color:var(--green); font-weight: bold;">00:00:00</div>
+    </div>
+
+    <div class="ads-plate" id="adsMsg">ADS SPACE AVAILABLE</div>
+    <div class="rule-plate" onclick="showPage()">🎯 GAME RATE & RULES (CLICK HERE)</div>
+
+    <div class="winners-section">
+        <div style="color:var(--gold); font-weight:bold; margin-bottom:15px;">🏆 TOP WINNERS (5 Min Update)</div>
+        <div class="win-grid">
+            <div class="win-box"><div id="n2">..</div><div id="a2" style="color:var(--green)">₹0</div></div>
+            <div class="win-box rank-1"><div id="n1" style="font-size:16px;">..</div><div id="a1" style="color:var(--green); font-size:18px;">₹0</div></div>
+            <div class="win-box"><div id="n3">..</div><div id="a3" style="color:var(--green)">₹0</div></div>
+        </div>
+    </div>
+
+    <a href="#" id="agentLink" class="agent-plate">
+        <h3 style="margin:0; color:var(--green);">BECOME AGENT</h3>
+        <p style="margin:5px 0; color:#fff;">Get <b>25% COMMISSION</b> Direct</p>
+        <span style="background:white; color:black; padding:5px 15px; border-radius:5px; font-weight:bold; font-size:12px;">WHATSAPP AGENT NO.</span>
+    </a>
+
+    <div style="padding:15px;">
+        <h4 style="color:var(--gold); margin-bottom:10px;">📊 LAST 30 DAYS HISTORY</h4>
+        <div style="max-height:300px; overflow-y:auto; background:#111; border-radius:15px; border:1px solid #222;">
+            <table style="width:100%; border-collapse:collapse; font-size:14px;"><tbody id="hist"></tbody></table>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="#" onclick="shareWeb()" class="nav-btn" style="background:var(--blue)">📲 SHARE</a>
+        <a href="#" id="waPop" class="nav-btn" style="background:var(--green)">🟢 WHATSAPP</a>
+    </div>
+</div>
+
+<div id="pageModal">
+    <h2 style="color:var(--gold)">RULES & RATES</h2>
+    <div id="ruleText" style="text-align:left; white-space: pre-wrap; background:#1a1a1a; padding:20px; border-radius:15px; border:1px solid var(--gold);"></div>
+    <button class="btn-save" style="background:var(--red); color:white; margin-top:20px;" onclick="closePage()">CLOSE</button>
+</div>
+
+<div id="adminPanel">
+    <h3 style="color:var(--gold)">ADMIN DASHBOARD</h3>
+    
+    <div class="admin-card">
+        <h5>1. RESULT UPDATE</h5>
+        <input type="text" id="admDate" placeholder="Date (e.g. 30 April)">
+        <input type="text" id="admRes" placeholder="Result (e.g. S-99)">
+        <button class="btn-save" onclick="saveRes()">Update Live Result</button>
+        <button class="btn-del" onclick="deleteEntry()">🗑️ Delete Latest/Previous Result</button>
+    </div>
+
+    <div class="admin-card">
+        <h5>2. NUMBERS & ADS</h5>
+        <input type="text" id="admAds" placeholder="Ads Plate Message">
+        <input type="text" id="admAgentNo" placeholder="Agent WhatsApp No.">
+        <input type="text" id="admPopNo" placeholder="Bottom Pop WhatsApp No.">
+        <button class="btn-save" onclick="saveConfig()">Update Details</button>
+    </div>
+
+    <div class="admin-card">
+        <h5>3. RULES CONTENT</h5>
+        <textarea id="admRule" rows="4" placeholder="Write rules here..."></textarea>
+        <button class="btn-save" onclick="saveRuleMsg()">Update Rules</button>
+    </div>
+
+    <button class="btn-save" style="background:#444; color:#fff;" onclick="location.reload()">SAVE & CLOSE</button>
+</div>
+
+<script>
+    const PASS = "Alex21082024@lex";
+    const NAMES = ["Ravi", "Sonu", "Vikas", "Ankit", "Arjun", "Karan", "Pankaj", "Deepak", "Aman", "Sanjay"];
+    const AMTS = [30, 250, 9000, 60, 500, 18000, 300, 2500, 90000];
+
+    function openAdmin() { if(prompt("Master Key:") === PASS) document.getElementById('adminPanel').style.display='block'; }
+    function showPage() { document.getElementById('pageModal').style.display='block'; }
+    function closePage() { document.getElementById('pageModal').style.display='none'; }
+
+    function rollWinners() {
+        for(let i=1; i<=3; i++) {
+            document.getElementById('n'+i).innerText = NAMES[Math.floor(Math.random()*NAMES.length)] + "**";
+            document.getElementById('a'+i).innerText = "₹" + AMTS[Math.floor(Math.random()*AMTS.length)];
+        }
+    }
+
+    function saveRes() {
+        let r = document.getElementById('admRes').value, d = document.getElementById('admDate').value;
+        if(!r || !d) return alert("दोनों भरें!");
+        localStorage.setItem('todayRes', r);
+        localStorage.setItem('todayDateLabel', d);
+        let h = JSON.parse(localStorage.getItem('jHistory')) || [];
+        h.unshift({d:d, r:r});
+        localStorage.setItem('jHistory', JSON.stringify(h.slice(0,30)));
+        alert("Result Saved!");
+    }
+
+    // UPDATED DELETE FUNCTION: Deletes entries one by one
+    function deleteEntry() {
+        let h = JSON.parse(localStorage.getItem('jHistory')) || [];
+        if(h.length === 0) return alert("डिलीट करने के लिए कोई डाटा नहीं है!");
+
+        if(confirm("क्या आप सबसे ऊपर वाला रिजल्ट डिलीट करना चाहते हैं?")) {
+            h.shift(); // Remove the most recent entry
+            localStorage.setItem('jHistory', JSON.stringify(h));
+            
+            // If the deleted one was also the "Today's Result", clear live banner
+            localStorage.removeItem('todayRes');
+            localStorage.removeItem('todayDateLabel');
+            
+            alert("रिजल्ट डिलीट हो गया!");
+            location.reload();
+        }
+    }
+
+    function saveConfig() {
+        localStorage.setItem('adsMsg', document.getElementById('admAds').value);
+        localStorage.setItem('agentNo', document.getElementById('admAgentNo').value);
+        localStorage.setItem('popNo', document.getElementById('admPopNo').value);
+        alert("Details Updated!");
+    }
+
+    function saveRuleMsg() {
+        localStorage.setItem('ruleContent', document.getElementById('admRule').value);
+        alert("Rules Updated!");
+    }
+
+    function shareWeb() {
+        window.open("whatsapp://send?text=" + encodeURIComponent("Live Result Here: " + window.location.href));
+    }
+
+    window.onload = function() {
+        let agNo = localStorage.getItem('agentNo') || "8394823639";
+        let pNo = localStorage.getItem('popNo') || "8394823639";
+        document.getElementById('waPop').href = "https://wa.me/91" + pNo;
+        document.getElementById('agentLink').href = "https://wa.me/91" + agNo + "?text=Agent Inquiry";
+        
+        document.getElementById('adsMsg').innerText = localStorage.getItem('adsMsg') || "ADS SPACE AVAILABLE";
+        document.getElementById('ruleText').innerText = localStorage.getItem('ruleContent') || "Rates:\n10 ke 9000\n10 ke 250";
+        
+        let hData = JSON.parse(localStorage.getItem('jHistory')) || [];
+        document.getElementById('hist').innerHTML = hData.map(i => `<tr><td style="padding:12px; border-bottom:1px solid #222; color:#888;">${i.d}</td><td style="color:var(--gold); font-weight:bold; font-size:16px;">${i.r}</td></tr>`).join('');
+
+        rollWinners();
+        setInterval(rollWinners, 300000); 
+
+        setInterval(() => {
+            let n = new Date();
+            document.getElementById('curDate').innerText = localStorage.getItem('todayDateLabel') || n.toDateString();
+            let cur = n.getHours()*3600 + n.getMinutes()*60 + n.getSeconds();
+            let resT = 22*3600; // 10 PM
+            
+            let resBox = document.getElementById('resShow');
+            if(cur < resT) {
+                let diff = resT - cur;
+                let h = Math.floor(diff/3600), m = Math.floor((diff%3600)/60), s = diff%60;
+                document.getElementById('timerShow').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                resBox.innerText = "WAIT";
+                resBox.classList.add('wait-text');
+            } else {
+                document.getElementById('timerShow').innerText = "LIVE NOW";
+                resBox.innerText = localStorage.getItem('todayRes') || "00";
+                resBox.classList.remove('wait-text');
+            }
+        }, 1000);
+    }
+</script>
+</body>
+</html>
